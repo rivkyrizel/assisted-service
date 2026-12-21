@@ -5526,8 +5526,9 @@ func (b *bareMetalInventory) validateInfraEnvCreateParams(ctx context.Context, p
 
 	if params.InfraenvCreateParams.SSHAuthorizedKey != nil && *params.InfraenvCreateParams.SSHAuthorizedKey != "" {
 		if err = validations.ValidateSSHPublicKey(*params.InfraenvCreateParams.SSHAuthorizedKey); err != nil {
-			err = errors.Errorf("SSH key is not valid")
-			return err
+			// Propagate the underlying validation error so the user can see
+			// why the key was rejected (OCPBUGS-145551).
+			return errors.Wrap(err, "SSH key is not valid")
 		}
 	}
 
